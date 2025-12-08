@@ -1,3 +1,4 @@
+// pages/login.js
 "use client";
 
 import { useState } from "react";
@@ -19,39 +20,37 @@ export default function Login() {
     const credentials = { email, password };
 
     try {
-      // 1. Get CSRF cookie — DO NOT pass any config here
-      await axiosInstance.get("/sanctum/csrf-cookie");
-      // ← No second argument! Let axiosInstance's global withCredentials: true do the job
+      // Ensure CSRF cookie is set
+      await axiosInstance.get("/sanctum/csrf-cookie", { withCredentials: true });
 
-      // 2. Login — also no need to repeat withCredentials
-      const response = await axiosInstance.post("/api/login", credentials);
-      // ← Clean and correct
+      // Make the login request
+      const response = await axiosInstance.post("/api/login", credentials, {
+        withCredentials: true,
+      });
 
-      // 3. Redirect based on role
+      // Extract the user's role from the response
       const role = response.data?.user?.role;
 
+      // Store role in localStorage
+      localStorage.setItem("role", role);
+
+      // Role-based redirection
       if (role === "admin") {
         router.push("/admin-dashboard");
-      } else if (role === "user") {
-        router.push("/user-dashboard");
       } else {
-        router.push("/user-dashboard"); // fallback
+        router.push("/user-dashboard");
       }
-
-      // Optional: force refresh to ensure server-rendered pages see auth
-      router.refresh();
     } catch (err) {
-      console.error("Login error:", err.response?.data || err);
       setError(
         err.response?.data?.message ||
           "Invalid email or password. Please try again."
       );
     }
   };
+
   return (
     <section className="bg-gray-50 dark:bg-gray-900">
       <div className="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
-        {/* Logo + company name */}
         <Link
           href="#"
           className="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
@@ -59,19 +58,15 @@ export default function Login() {
           <Image src="/logo.png" width={430} height={150} alt="logo" />
         </Link>
 
-        {/* Card */}
         <div className="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
           <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
             <h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
               Sign in to your account
             </h1>
 
-            {/* Error message */}
             {error && <div className="text-red-500 text-sm mb-4">{error}</div>}
 
-            {/* Form */}
             <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
-              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
@@ -90,7 +85,6 @@ export default function Login() {
                 />
               </div>
 
-              {/* Password */}
               <div>
                 <label
                   htmlFor="password"
@@ -109,7 +103,6 @@ export default function Login() {
                 />
               </div>
 
-              {/* Submit */}
               <button
                 type="submit"
                 className="w-full text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
@@ -117,7 +110,6 @@ export default function Login() {
                 Sign in
               </button>
 
-              {/* Signup link */}
               <p className="text-sm font-light text-gray-500 dark:text-gray-400">
                 Don’t have an account yet?{" "}
                 <Link

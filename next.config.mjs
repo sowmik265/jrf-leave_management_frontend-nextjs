@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  /* your existing Next.js config options */
 };
 
 export default nextConfig;
